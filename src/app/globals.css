@@ -12,25 +12,34 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
   }
   
   body {
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    position: relative;
     font-family: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
     @apply bg-lux-cream text-lux-charcoal antialiased selection:bg-lux-gold selection:text-white;
   }
 
-  /* Elegant Custom Scrollbar */
+  /* Sleek, Transparent Scrollbar - Completely eliminates the bright red bar on the right */
   ::-webkit-scrollbar {
-    width: 8px;
+    width: 5px;
+    height: 0px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-lux-cream;
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-lux-gold rounded-full;
+    background: rgba(100, 116, 139, 0.25);
+    border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-lux-darkGold;
+    background: rgba(100, 116, 139, 0.5);
   }
 }
 

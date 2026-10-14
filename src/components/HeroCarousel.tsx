@@ -170,109 +170,120 @@ const HeroCarousel = ({ siteSettings }: HeroCarouselProps) => {
   const mobileSlideImageUrl = getOptimizedImageUrl(activeSlide.image, true)
 
   return (
-    <div className="relative h-[300px] xs:h-[340px] sm:h-[420px] lg:h-screen lg:min-h-screen w-full overflow-hidden bg-slate-950 flex items-center justify-center select-none">
-      {/* Preload active slide image for fast LCP */}
-      <link rel="preload" as="image" href={slideImageUrl} fetchPriority="high" media="(min-width: 768px)" />
-      <link rel="preload" as="image" href={mobileSlideImageUrl} fetchPriority="high" media="(max-width: 767px)" />
+    <div className="w-full max-w-full overflow-x-hidden flex flex-col bg-[#FAF8F5] select-none">
+      {/* 1. Hero Image Slider (Full Viewport Height on Desktop) */}
+      <div className="relative h-[320px] xs:h-[380px] sm:h-[480px] md:h-[600px] lg:h-screen lg:min-h-screen w-full overflow-hidden bg-slate-950 flex items-center justify-center">
+        {/* Preload active slide image for fast LCP */}
+        <link rel="preload" as="image" href={slideImageUrl} fetchPriority="high" media="(min-width: 768px)" />
+        <link rel="preload" as="image" href={mobileSlideImageUrl} fetchPriority="high" media="(max-width: 767px)" />
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={safeIdx}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          className="absolute inset-0"
-        >
-          {/* Mobile Image (< 768px): Tailored 4:3 showcase framing showing the complete centre table and room */}
-          <div className="block md:hidden absolute inset-0 w-full h-full">
-            <Image
-              src={mobileSlideImageUrl}
-              alt={activeSlide.title}
-              fill
-              priority
-              sizes="100vw"
-              unoptimized
-              className="w-full h-full object-cover object-center z-0"
-            />
-          </div>
-
-          {/* Desktop Image (>= 768px): Full-Width 16:9 Landscape with Clean Room Framing */}
-          <div className="hidden md:block absolute inset-0 w-full h-full overflow-hidden">
-            <Image
-              src={slideImageUrl}
-              alt={activeSlide.title}
-              fill
-              priority
-              sizes="100vw"
-              unoptimized
-              className="w-full h-full object-cover object-[center_35%] z-0"
-            />
-          </div>
-
-          {/* Desktop Clean Luxury Lighting: Soft top vignette for navbar, gentle bottom shade for text without darkening room */}
-          <div className="hidden md:block absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-black/55 via-black/20 to-transparent pointer-events-none z-[1]" />
-          <div className="hidden md:block absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/65 via-black/20 to-transparent pointer-events-none z-[1]" />
-
-          {/* Mobile Gradient: Soft bottom shade so title is crisp while table and room remain vivid */}
-          <div
-            className="block md:hidden absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent pointer-events-none z-0"
-            style={{ top: '35%' }}
-          />
-
-          {/* Centered Content Container */}
-          <div className="container mx-auto px-4 sm:px-12 lg:px-16 xl:px-20 h-full flex flex-col justify-end items-center pb-6 sm:pb-14 md:pb-24 lg:pb-28 relative z-10">
-            <div className="max-w-2xl text-center flex flex-col items-center space-y-2 sm:space-y-4">
-              {/* Main Headline (Luxury Champagne Gold with High Contrast Shadow) */}
-              <h1 className="font-serif-luxury text-xl xs:text-2xl sm:text-4xl md:text-6xl lg:text-7xl text-[#F3E3BE] font-medium tracking-tight leading-[1.2] sm:leading-[1.12] drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] max-w-2xl text-center mx-auto">
-                {activeSlide.title}
-              </h1>
-
-
-
-              {/* Desktop CTA Action Buttons */}
-              <div className="hidden md:flex flex-row items-center justify-center gap-4 pt-4">
-                <Link
-                  href="/contact"
-                  className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm uppercase tracking-wider px-7 py-4 rounded-md shadow-xl transition-all transform hover:scale-[1.02] inline-flex items-center justify-center space-x-2"
-                >
-                  <span>Book a Consultation</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  href="https://wa.me/919625769768?text=Hi!%20I'm%20interested%20in%20Home%20Storey's%20design%20services."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-black/40 hover:bg-black/70 text-white font-semibold text-xs sm:text-sm uppercase tracking-wider px-6 py-4 rounded-md border border-white/20 backdrop-blur-md shadow-xl transition-all transform hover:scale-[1.02] inline-flex items-center justify-center space-x-2.5"
-                >
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>WhatsApp The Studio</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Slide Indicators: Centered at bottom on both mobile and desktop */}
-      <div className="absolute bottom-2 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-20 flex items-center gap-1.5">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            aria-label={`Go to slide ${index + 1}`}
-            className="p-1 min-w-[24px] min-h-[24px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={safeIdx}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
+            className="absolute inset-0"
           >
-            <span
-              className={`h-1.5 sm:h-2 transition-all duration-300 rounded-full block ${
-                index === currentSlide
-                  ? 'w-6 sm:w-8 bg-white'
-                  : 'w-1.5 sm:w-2 bg-white/40 hover:bg-white'
-              }`}
-            />
-          </button>
-        ))}
+            {/* Mobile Image (< 768px): Tailored 4:3 showcase framing */}
+            <div className="block md:hidden absolute inset-0 w-full h-full">
+              <Image
+                src={mobileSlideImageUrl}
+                alt={activeSlide.title}
+                fill
+                priority
+                sizes="100vw"
+                unoptimized
+                className="w-full h-full object-cover object-center z-0"
+              />
+            </div>
+
+            {/* Desktop Image (>= 768px): Full-Width 16:9 Landscape with Clean Room Framing */}
+            <div className="hidden md:block absolute inset-0 w-full h-full overflow-hidden">
+              <Image
+                src={slideImageUrl}
+                alt={activeSlide.title}
+                fill
+                priority
+                sizes="100vw"
+                unoptimized
+                className="w-full h-full object-cover object-[center_35%] z-0"
+              />
+            </div>
+
+            {/* Desktop Clean Luxury Lighting: Soft top vignette for transparent navbar */}
+            <div className="hidden md:block absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-black/55 via-black/15 to-transparent pointer-events-none z-[1]" />
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Slide Indicators: Centered at bottom of the photo */}
+        <div className="absolute bottom-3 sm:bottom-5 left-1/2 transform -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/35 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10 shadow-lg">
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              aria-label={`Go to slide ${index + 1}`}
+              className="p-1 min-w-[20px] min-h-[20px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center cursor-pointer"
+            >
+              <span
+                className={`h-1.5 sm:h-2 transition-all duration-300 rounded-full block ${
+                  index === currentSlide
+                    ? 'w-6 sm:w-8 bg-white shadow-sm'
+                    : 'w-1.5 sm:w-2 bg-white/40 hover:bg-white/80'
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Below Slider: Clean Luxury Headline & CTA Section */}
+      <div className="bg-[#FAF8F5] border-b border-stone-200/70 py-10 sm:py-14 md:py-16 px-4">
+        <div className="container mx-auto max-w-4xl text-center flex flex-col items-center">
+          {/* Subtle Tagline / Brand Badge */}
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-red-50 border border-red-100 mb-3 sm:mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
+            <span className="text-[10px] sm:text-xs font-bold tracking-[0.22em] uppercase text-red-600">
+              BUILD · DESIGN · LIVE
+            </span>
+          </div>
+
+          {/* Main Headline (Clean Black Luxury Serif) */}
+          <AnimatePresence mode="wait">
+            <motion.h1
+              key={activeSlide.title}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.3 }}
+              className="font-serif-luxury text-3xl xs:text-4xl sm:text-5xl md:text-6xl text-slate-900 font-normal tracking-tight leading-[1.15] max-w-2xl text-center mx-auto mb-6 sm:mb-8"
+            >
+              {activeSlide.title}
+            </motion.h1>
+          </AnimatePresence>
+
+          {/* Action CTA Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
+            <Link
+              href="/contact"
+              className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm uppercase tracking-wider px-7 py-3.5 sm:py-4 rounded-md shadow-lg hover:shadow-red-600/30 transition-all transform hover:-translate-y-0.5 inline-flex items-center justify-center space-x-2"
+            >
+              <span>Book a Consultation</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <Link
+              href="https://wa.me/919625769768?text=Hi!%20I'm%20interested%20in%20Home%20Storey's%20design%20services."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-slate-900 hover:bg-black text-white font-semibold text-xs sm:text-sm uppercase tracking-wider px-6 py-3.5 sm:py-4 rounded-md shadow-lg hover:shadow-slate-900/30 transition-all transform hover:-translate-y-0.5 inline-flex items-center justify-center space-x-2.5 border border-slate-800"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>WhatsApp The Studio</span>
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   )

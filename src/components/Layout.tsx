@@ -12,9 +12,9 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-900">
+    <div className="min-h-screen bg-white font-sans text-slate-900 overflow-x-hidden max-w-full">
       <Navbar />
-      <main className="pb-16 lg:pb-0">
+      <main className="pb-16 lg:pb-0 overflow-x-hidden max-w-full">
         {children}
         <WhatsAppButton />
       </main>
