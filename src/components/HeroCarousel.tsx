@@ -27,25 +27,40 @@ function formatGoogleDriveUrl(url: string): string {
   return url
 }
 
-function getOptimizedImageUrl(url: string): string {
+function getOptimizedImageUrl(url: string, isMobile = false): string {
   if (!url) return url
+
+  // Map slide 1 (dining room photo: base64 upload or Cloudinary slide) to clean Full-HD widescreen
+  const isSlide1Dining =
+    url.includes('hfqrz6nqcaxbwa22urgx') ||
+    url.includes('slide-1-dining') ||
+    url.includes('Hero-home') ||
+    (url.startsWith('data:image') && url.length < 80000)
+
+  if (isSlide1Dining) {
+    return isMobile ? '/Hero/slide-1-dining-mobile.webp' : '/Hero/slide-1-dining.webp'
+  }
+
+  // Map slide 2 (kitchen)
+  if (url.includes('haemuplqyv9glq1651fc') || url.includes('slide-2-kitchen')) {
+    return '/Hero/slide-2-kitchen.webp'
+  }
+
+  // Map slide 3 (facade)
+  if (url.includes('vt9avmrazh3jvii5ytl9') || url.includes('slide-3-facade')) {
+    return '/Hero/slide-3-facade.webp'
+  }
+
+  // Map slide 4 (bedroom)
+  if (url.includes('jjhie0tfazmie9laeimu') || url.includes('slide-4-bedroom')) {
+    return '/Hero/slide-4-bedroom.webp'
+  }
+
   const driveFormatted = formatGoogleDriveUrl(url)
   if (driveFormatted.includes('res.cloudinary.com') && driveFormatted.includes('/upload/')) {
-    // Map older low-resolution hero photos to new Full-HD 16:9 WebP slides
-    if (driveFormatted.includes('hfqrz6nqcaxbwa22urgx')) {
-      return 'https://res.cloudinary.com/dfjecbhki/image/upload/v1791811243/Homestorey-media/Hero/slide-1-dining.webp'
+    if (isMobile) {
+      return driveFormatted.replace('/upload/', '/upload/c_fill,g_auto,ar_4:3,w_1000,f_auto,q_auto/')
     }
-    if (driveFormatted.includes('haemuplqyv9glq1651fc')) {
-      return 'https://res.cloudinary.com/dfjecbhki/image/upload/v1791811243/Homestorey-media/Hero/slide-2-kitchen.webp'
-    }
-    if (driveFormatted.includes('vt9avmrazh3jvii5ytl9')) {
-      return 'https://res.cloudinary.com/dfjecbhki/image/upload/v1791811244/Homestorey-media/Hero/slide-3-facade.webp'
-    }
-    if (driveFormatted.includes('jjhie0tfazmie9laeimu')) {
-      return 'https://res.cloudinary.com/dfjecbhki/image/upload/v1791811245/Homestorey-media/Hero/slide-4-bedroom.webp'
-    }
-
-    // For all other Cloudinary images, deliver in high-definition WebP format
     if (!driveFormatted.includes('/f_webp') && !driveFormatted.includes('/f_auto')) {
       return driveFormatted.replace('/upload/', '/upload/f_webp,q_auto:best/')
     }
@@ -53,21 +68,13 @@ function getOptimizedImageUrl(url: string): string {
   return driveFormatted
 }
 
-interface Slide {
-  id: number
-  tagline: string
-  title: string
-  subtitle: string
-  image: string
-}
-
 const DEFAULT_SLIDES: Slide[] = [
   {
     id: 1,
     tagline: "CONSTRUCTION · INTERIORS · ARCHITECTURE",
-    title: "Look At What We Design.",
+    title: "The Centre Table Collection",
     subtitle: "From bespoke architectural facades to functional luxury interiors, we transform spaces with precision, innovation, and timeless elegance.",
-    image: "https://res.cloudinary.com/dfjecbhki/image/upload/v1791811243/Homestorey-media/Hero/slide-1-dining.webp",
+    image: "/Hero/slide-1-dining.webp",
   },
   {
     id: 2,
@@ -159,12 +166,14 @@ const HeroCarousel = ({ siteSettings }: HeroCarouselProps) => {
 
   const safeIdx = currentSlide < slides.length ? currentSlide : 0
   const activeSlide = slides[safeIdx] || slides[0] || DEFAULT_SLIDES[0]
-  const slideImageUrl = getOptimizedImageUrl(activeSlide.image)
+  const slideImageUrl = getOptimizedImageUrl(activeSlide.image, false)
+  const mobileSlideImageUrl = getOptimizedImageUrl(activeSlide.image, true)
 
   return (
-    <div className="relative h-screen min-h-screen w-full overflow-hidden bg-slate-950 flex items-center justify-center select-none">
+    <div className="relative h-[300px] xs:h-[340px] sm:h-[420px] lg:h-screen lg:min-h-screen w-full overflow-hidden bg-slate-950 flex items-center justify-center select-none">
       {/* Preload active slide image for fast LCP */}
-      <link rel="preload" as="image" href={slideImageUrl} fetchPriority="high" />
+      <link rel="preload" as="image" href={slideImageUrl} fetchPriority="high" media="(min-width: 768px)" />
+      <link rel="preload" as="image" href={mobileSlideImageUrl} fetchPriority="high" media="(max-width: 767px)" />
 
       <AnimatePresence mode="wait">
         <motion.div
@@ -175,10 +184,10 @@ const HeroCarousel = ({ siteSettings }: HeroCarouselProps) => {
           transition={{ duration: 0.6, ease: "easeInOut" }}
           className="absolute inset-0"
         >
-          {/* Full Width HD Image (Clean, Bright, No Dark Tint or Blur) */}
-          <div className="absolute inset-0 w-full h-full">
+          {/* Mobile Image (< 768px): Tailored 4:3 showcase framing showing the complete centre table and room */}
+          <div className="block md:hidden absolute inset-0 w-full h-full">
             <Image
-              src={slideImageUrl}
+              src={mobileSlideImageUrl}
               alt={activeSlide.title}
               fill
               priority
@@ -188,27 +197,41 @@ const HeroCarousel = ({ siteSettings }: HeroCarouselProps) => {
             />
           </div>
 
-          {/* Directional Bottom-Left Gradient for Text Readability without darkening the whole image */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-slate-950/85 via-slate-950/30 to-transparent pointer-events-none z-0" />
-          <div className="absolute bottom-0 left-0 w-full h-3/5 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent pointer-events-none z-0" />
+          {/* Desktop Image (>= 768px): Full-Width 16:9 Landscape with Clean Room Framing */}
+          <div className="hidden md:block absolute inset-0 w-full h-full overflow-hidden">
+            <Image
+              src={slideImageUrl}
+              alt={activeSlide.title}
+              fill
+              priority
+              sizes="100vw"
+              unoptimized
+              className="w-full h-full object-cover object-[center_35%] z-0"
+            />
+          </div>
 
-          {/* Luxury Left-Aligned Content Container (Matching Reference Design) */}
-          <div className="container mx-auto px-6 sm:px-12 lg:px-16 xl:px-20 h-full flex flex-col justify-end pb-20 sm:pb-24 lg:pb-28 relative z-10">
-            <div className="max-w-3xl text-left space-y-5">
-              {/* Main Headline (Luxury Serif Typography) */}
-              <h1 className="font-serif-luxury text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white font-normal tracking-tight leading-[1.12] drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] max-w-2xl">
+          {/* Desktop Clean Luxury Lighting: Soft top vignette for navbar, gentle bottom shade for text without darkening room */}
+          <div className="hidden md:block absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-black/55 via-black/20 to-transparent pointer-events-none z-[1]" />
+          <div className="hidden md:block absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/65 via-black/20 to-transparent pointer-events-none z-[1]" />
+
+          {/* Mobile Gradient: Soft bottom shade so title is crisp while table and room remain vivid */}
+          <div
+            className="block md:hidden absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent pointer-events-none z-0"
+            style={{ top: '35%' }}
+          />
+
+          {/* Centered Content Container */}
+          <div className="container mx-auto px-4 sm:px-12 lg:px-16 xl:px-20 h-full flex flex-col justify-end items-center pb-6 sm:pb-14 md:pb-24 lg:pb-28 relative z-10">
+            <div className="max-w-2xl text-center flex flex-col items-center space-y-2 sm:space-y-4">
+              {/* Main Headline (Refined, Compact Size on Mobile) */}
+              <h1 className="font-serif-luxury text-xl xs:text-2xl sm:text-4xl md:text-6xl lg:text-7xl text-white font-normal tracking-tight leading-[1.2] sm:leading-[1.12] drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)] max-w-xl text-center mx-auto">
                 {activeSlide.title}
               </h1>
 
-              {/* Refined Description Subtitle */}
-              {activeSlide.subtitle && (
-                <p className="text-white/90 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl font-light drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
-                  {activeSlide.subtitle}
-                </p>
-              )}
 
-              {/* CTA Action Buttons (Side-by-Side, Left Aligned) */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-3 sm:pt-4">
+
+              {/* Desktop CTA Action Buttons */}
+              <div className="hidden md:flex flex-row items-center justify-center gap-4 pt-4">
                 <Link
                   href="/contact"
                   className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm uppercase tracking-wider px-7 py-4 rounded-md shadow-xl transition-all transform hover:scale-[1.02] inline-flex items-center justify-center space-x-2"
@@ -223,7 +246,7 @@ const HeroCarousel = ({ siteSettings }: HeroCarouselProps) => {
                   rel="noopener noreferrer"
                   className="bg-black/40 hover:bg-black/70 text-white font-semibold text-xs sm:text-sm uppercase tracking-wider px-6 py-4 rounded-md border border-white/20 backdrop-blur-md shadow-xl transition-all transform hover:scale-[1.02] inline-flex items-center justify-center space-x-2.5"
                 >
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                   <span>WhatsApp The Studio</span>
                 </Link>
               </div>
@@ -232,20 +255,20 @@ const HeroCarousel = ({ siteSettings }: HeroCarouselProps) => {
         </motion.div>
       </AnimatePresence>
 
-      {/* Slide Indicators with 48x48px Accessible Touch Targets */}
-      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20 flex items-center gap-1">
+      {/* Slide Indicators: Centered at bottom on both mobile and desktop */}
+      <div className="absolute bottom-2 sm:bottom-6 left-1/2 transform -translate-x-1/2 z-20 flex items-center gap-1.5">
         {slides.map((_, index) => (
           <button
             key={index}
             onClick={() => setCurrentSlide(index)}
             aria-label={`Go to slide ${index + 1}`}
-            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+            className="p-1 min-w-[24px] min-h-[24px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center cursor-pointer"
           >
             <span
-              className={`h-2 transition-all duration-300 rounded-full block ${
+              className={`h-1.5 sm:h-2 transition-all duration-300 rounded-full block ${
                 index === currentSlide
-                  ? 'w-8 bg-red-500'
-                  : 'w-2 bg-white/50 hover:bg-white'
+                  ? 'w-6 sm:w-8 bg-white'
+                  : 'w-1.5 sm:w-2 bg-white/40 hover:bg-white'
               }`}
             />
           </button>

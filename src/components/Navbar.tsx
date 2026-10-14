@@ -20,34 +20,48 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const isTransparent = !scrolled && pathname === '/'
+  const isTransparentDesktop = !scrolled && pathname === '/'
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isTransparent
-          ? 'bg-transparent py-4 text-white'
-          : 'bg-slate-950/95 backdrop-blur-md shadow-lg py-2.5 border-b border-white/10 text-white'
+      className={`sticky lg:fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isTransparentDesktop
+          ? 'bg-slate-950 lg:bg-transparent text-white border-b border-white/10 lg:border-transparent shadow-md lg:shadow-none py-2.5 sm:py-3 lg:py-5'
+          : 'bg-slate-950 lg:bg-slate-950/95 lg:backdrop-blur-md text-white border-b border-white/10 shadow-md lg:shadow-lg py-2.5 sm:py-3'
       }`}
     >
-      <nav className="container mx-auto px-4 py-3" aria-label="Main Navigation">
-        <div className="flex justify-between items-center">
-          {/* Logo */}
-          <Link href="/" prefetch={false} className="flex flex-col items-start justify-center group" aria-label="Home Storey Homepage">
+      <nav className="container mx-auto px-4" aria-label="Main Navigation">
+        <div className="flex justify-between items-center w-full">
+          {/* Logo aligned to the left */}
+          <Link
+            href="/"
+            prefetch={false}
+            className="flex flex-col items-start justify-center group drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
+            aria-label="Home Storey Homepage"
+          >
             <Image
               src="/logo1img.png"
               alt="Home Storey Logo"
               width={70}
               height={70}
-              className="h-10 sm:h-12 md:h-14 w-auto object-contain"
+              className="h-8 sm:h-10 md:h-12 w-auto object-contain"
               priority
             />
-            <span className="text-[8px] sm:text-[9.5px] tracking-[0.3em] text-red-500 uppercase font-bold mt-1">
+            <span className="text-[7px] sm:text-[8.5px] tracking-[0.24em] text-red-500 uppercase font-bold mt-0.5">
               BUILD · DESIGN · LIVE
             </span>
           </Link>
 
-          {/* Right Side: Desktop Menu Links + CTA Button */}
+          {/* Mobile Right: Contact Button */}
+          <Link
+            href="/contact"
+            prefetch={false}
+            className="lg:hidden bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-bold tracking-wide uppercase px-3.5 py-1.5 rounded-md transition-all shadow-sm flex items-center justify-center"
+          >
+            Contact
+          </Link>
+
+          {/* Desktop Center/Right: Menu Links + CTA Button */}
           <div className="hidden lg:flex items-center space-x-10">
             <div className="flex items-center space-x-8 mr-4">
               <Link
@@ -102,35 +116,18 @@ export default function Navbar() {
               </Link>
             </div>
 
-            {/* CTA Button */}
+            {/* Desktop CTA Button */}
             <Link
               href="https://tidycal.com/homestorey/free-design-discussion"
               target="_blank"
               rel="noopener noreferrer"
               prefetch={false}
             >
-              <button
-                className="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold tracking-wide uppercase px-5 py-2.5 rounded-md transition-all shadow-md cursor-pointer"
-              >
+              <button className="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold tracking-wide uppercase px-5 py-2.5 rounded-md transition-all shadow-md cursor-pointer">
                 Get Free Consultation
               </button>
             </Link>
           </div>
-
-          {/* Mobile only: Book button in navbar right */}
-          <Link
-            href="https://tidycal.com/homestorey/free-design-discussion"
-            target="_blank"
-            rel="noopener noreferrer"
-            prefetch={false}
-            className="lg:hidden"
-          >
-            <button
-              className="bg-red-600 text-white text-[11px] font-bold tracking-wide uppercase px-3.5 py-2.5 rounded-lg shadow-md min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-            >
-              Book Free
-            </button>
-          </Link>
         </div>
       </nav>
     </header>

@@ -8,6 +8,11 @@ export default function ThirdPartyScripts() {
   const [shouldLoad, setShouldLoad] = useState(false)
 
   useEffect(() => {
+    // Don't run production analytics on localhost or during development
+    if (process.env.NODE_ENV !== 'production' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return
+    }
+
     // Load third-party analytics after 7s or on user interaction to protect initial load performance
     const timer = setTimeout(() => {
       setShouldLoad(true)

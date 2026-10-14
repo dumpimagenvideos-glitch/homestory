@@ -1,6 +1,6 @@
 // lib/firebase.ts
 import { initializeApp, getApps, getApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore, getFirestore } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
 import { getAnalytics, isSupported, Analytics } from 'firebase/analytics'
 
@@ -27,7 +27,15 @@ if (typeof window !== 'undefined') {
   })
 }
 
-// Initialize Firestore
-const db = getFirestore(app)
+// Initialize Firestore with auto-detect long polling to prevent WebSocket/firewall connection issues
+let db: any
+try {
+  db = initializeFirestore(app, {
+    experimentalAutoDetectLongPolling: true,
+  })
+} catch {
+  db = getFirestore(app)
+}
+
 export const auth = getAuth(app)
 export { db, analytics }

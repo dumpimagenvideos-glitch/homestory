@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Layout from "./Layout";
 import HeroCarousel from "./HeroCarousel";
+import CollectionFilterShowcase from "./CollectionFilterShowcase";
 import FloatingElements from "./FloatingElements";
 import {
   ChefHat,
@@ -290,6 +291,9 @@ export default function HomePageClient() {
 
       {/* Hero Carousel */}
       <HeroCarousel />
+
+      {/* Luxury Collection & Filter Showcase */}
+      <CollectionFilterShowcase />
 
       {/* Stats Section */}
       <section className="py-20 relative overflow-hidden">
