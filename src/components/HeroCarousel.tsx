@@ -224,7 +224,7 @@ const HeroCarousel = ({ siteSettings }: HeroCarouselProps) => {
           <div className="container mx-auto px-4 sm:px-12 lg:px-16 xl:px-20 h-full flex flex-col justify-end items-center pb-6 sm:pb-14 md:pb-24 lg:pb-28 relative z-10">
             <div className="max-w-2xl text-center flex flex-col items-center space-y-2 sm:space-y-4">
               {/* Main Headline (Refined, Compact Size on Mobile) */}
-              <h1 className="font-serif-luxury text-xl xs:text-2xl sm:text-4xl md:text-6xl lg:text-7xl text-white font-normal tracking-tight leading-[1.2] sm:leading-[1.12] drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)] max-w-xl text-center mx-auto">
+              <h1 className="font-serif-luxury text-xl xs:text-2xl sm:text-4xl md:text-6xl lg:text-7xl text-red-600 font-normal tracking-tight leading-[1.2] sm:leading-[1.12] drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)] max-w-xl text-center mx-auto">
                 {activeSlide.title}
               </h1>
 
