@@ -1,4 +1,7 @@
 /** @type {import('next').NextConfig} */
+
+const activeProject = process.env.NEXT_PUBLIC_PROJECT || 'main'
+
 const nextConfig = {
 
   typescript: {
@@ -30,6 +33,41 @@ const nextConfig = {
       },
     ],
   },
+
+  // Project-based routing: serves the correct project based on NEXT_PUBLIC_PROJECT env var
+  async rewrites() {
+    if (activeProject === 'web') {
+      return [
+        // When deployed as "web" project: root serves the webinar page
+        { source: '/', destination: '/web' },
+        { source: '/admin', destination: '/web/admin' },
+        { source: '/admin/:path*', destination: '/web/admin/:path*' },
+        { source: '/thank-you', destination: '/web/thank-you' },
+      ]
+    }
+    // When deployed as "main" project: normal routing, no rewrites needed
+    return []
+  },
+
+  // Block routes that don't belong to the active project
+  async redirects() {
+    if (activeProject === 'web') {
+      // Block main site routes when deployed as "web" project
+      return [
+        { source: '/gallery', destination: '/', permanent: false },
+        { source: '/gallery/:path*', destination: '/', permanent: false },
+        { source: '/services', destination: '/', permanent: false },
+        { source: '/services/:path*', destination: '/', permanent: false },
+        { source: '/contact', destination: '/', permanent: false },
+        { source: '/blog', destination: '/', permanent: false },
+        { source: '/blog/:path*', destination: '/', permanent: false },
+        { source: '/careers', destination: '/', permanent: false },
+      ]
+    }
+    // No redirects for "main" project
+    return []
+  },
+
   async headers() {
     return [
       {

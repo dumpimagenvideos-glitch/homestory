@@ -1,6 +1,6 @@
 import { db } from './firebase'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
-import { SiteSettings, HeroSlideItem } from '@/types/siteSettings'
+import { SiteSettings, HeroSlideItem, FeaturedServiceCard } from '@/types/siteSettings'
 
 const SETTINGS_DOC_ID = 'general_settings'
 const COLLECTION_NAME = 'settings'

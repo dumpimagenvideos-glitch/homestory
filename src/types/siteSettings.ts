@@ -24,6 +24,7 @@ export interface SiteSettings {
   galleryHeroImages?: string[]
   galleryHeroTagline?: string
   galleryHeroTitle?: string
+  galleryHeroSubtext?: string
   // Dynamic Section Headings across Website
   servicesTagline?: string
   servicesTitle?: string
